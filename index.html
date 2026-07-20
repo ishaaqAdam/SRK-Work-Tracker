@@ -272,6 +272,14 @@ td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle;}
 <!-- ================= AI WRITER ================= -->
 <section class="panel" id="ai">
   <div class="panel-head"><h2>✦ AI Report Writer</h2><p>Turns your logged records into written paragraphs — TER-ready narrative in the first person, referencing ECSA outcomes and responsibility levels. Pick the records to include, choose a style, generate, then edit and copy.</p></div>
+  <div class="card"><h3>AI setup <span class="tagz">one-time</span></h3>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:10px">Inside a Claude artifact this works with no setup. Hosted elsewhere (e.g. GitHub Pages), either paste your own Anthropic API key below, or point the page at a proxy URL (like a free Cloudflare Worker) that holds the key for you. If neither is set up, the <b>template writer</b> still works everywhere, offline, free.</p>
+    <div class="grid2">
+      <div class="field"><label>Anthropic API key (stays on this device)</label><input type="password" id="ai-key" placeholder="sk-ant-…" autocomplete="off"></div>
+      <div class="field"><label>Or proxy URL (optional)</label><input type="text" id="ai-proxy" placeholder="https://your-worker.workers.dev"></div>
+    </div>
+    <button class="btn ghost small" id="aiSaveCfg">Save setup</button>
+  </div>
   <div class="card"><h3>1 · Choose source records</h3>
     <div id="aiRecPick"><div class="empty">Log some work in the Detailed Training Record first — the writer builds from those entries.</div></div>
   </div>
@@ -286,7 +294,7 @@ td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle;}
       <div class="field"><label>Length</label><select id="ai-length"><option value="one paragraph per record">One paragraph per record</option><option value="two to three detailed paragraphs per record">Detailed (2–3 paragraphs per record)</option><option value="a single combined narrative covering all records">Single combined narrative</option></select></div>
     </div>
     <div class="field"><label>Anything to emphasise (optional)</label><input type="text" id="ai-extra" placeholder="e.g. emphasise growth from level B to C, mention mentor guidance…"></div>
-    <button class="btn" id="aiGo">Write my report</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="aiGo">Write my report (AI)</button><button class="btn ghost" id="aiTemplate">Write without AI (template)</button></div>
   </div>
   <div class="card"><h3>3 · Output</h3>
     <div class="ai-out" id="aiOut">Your generated paragraphs will appear here.</div>
@@ -675,15 +683,19 @@ Rules: use only the facts given below — do not invent projects, numbers, names
 
 Records (JSON):
 ${JSON.stringify(recs.map(recordText),null,1)}`;
-    const response=await fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    const cfg=aiConfig();
+    const url=cfg.proxy?cfg.proxy.replace(/\/$/,"")+"/v1/messages":"https://api.anthropic.com/v1/messages";
+    const headers={"Content-Type":"application/json"};
+    if(cfg.key&&!cfg.proxy){headers["x-api-key"]=cfg.key;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";}
+    const response=await fetch(url,{method:"POST",headers,
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1200,messages:[{role:"user",content:prompt}]})
     });
     const data=await response.json();
+    if(data.error)throw new Error(data.error.message||"API error");
     const text=(data.content||[]).map(i=>i.type==="text"?i.text:"").filter(Boolean).join("\n");
     out.textContent=text||"No text returned — try again.";
   }catch(err){
-    out.textContent="Couldn't reach the writing service: "+err.message+"\n\nIf you're viewing this file outside Claude, the AI writer needs to run inside a Claude artifact (or be wired to your own API key).";
+    out.textContent="Couldn't reach the AI service: "+err.message+"\n\nFixes: (1) inside Claude this works with no setup; (2) elsewhere, paste your Anthropic API key or a proxy URL in the AI setup card above; (3) or use the template writer button — it works everywhere.";
   }
   btn.disabled=false;btn.textContent="Write my report";
 }
@@ -695,12 +707,55 @@ document.getElementById("aiCopy").addEventListener("click",()=>{
   else{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("Copied");}
 });
 
+/* ---- AI config (key/proxy saved locally) ---- */
+function aiConfig(){return {key:(db.aicfg&&db.aicfg.key)||"",proxy:(db.aicfg&&db.aicfg.proxy)||""};}
+document.getElementById("aiSaveCfg").addEventListener("click",()=>{
+  db.aicfg={key:document.getElementById("ai-key").value.trim(),proxy:document.getElementById("ai-proxy").value.trim()};
+  saveDB();toast("AI setup saved on this device");
+});
+
+/* ---- Template writer: no AI, works offline anywhere ---- */
+function templateWrite(){
+  const picked=Array.from(document.querySelectorAll(".ai-pick:checked")).map(c=>c.value);
+  const recs=db.records.filter(r=>picked.includes(r.id));
+  const out=document.getElementById("aiOut");
+  if(!recs.length){out.textContent="Select at least one record above.";return;}
+  const style=document.getElementById("ai-style").value;
+  const paras=recs.map(r=>{
+    const field=r.field==="Other (specify)"?r.fieldOther:r.field;
+    const acts=(r.activities||[]).map(a=>a==="Other (specify)"?r.actsOther:a).filter(Boolean);
+    const actsTxt=acts.length?acts.slice(0,-1).join(", ")+(acts.length>1?" and ":"")+acts[acts.length-1]:"";
+    const outs=(r.outcomes||[]).map(o=>o.split(".")[0]).join(", ");
+    const period=(r.start?fmtDate(r.start):"")+(r.end?" to "+fmtDate(r.end):"");
+    const lvl=r.level?`${r.level} (${LVL_DESC[r.level].toLowerCase()})`:"";
+    if(style==="cv"){
+      return `${r.project}${field?" — "+field:""}${period?" ("+period+")":""}\n`+
+        [actsTxt?`Performed ${actsTxt.toLowerCase()}.`:"",r.detail||"",lvl?`Responsibility level ${lvl}.`:""].filter(Boolean).join(" ");
+    }
+    if(style==="meeting"){
+      return `• ${r.project}${period?" ("+period+")":""}: ${r.desc||r.detail||"progress made"}. `+
+        [lvl?`Currently at level ${lvl}.`:"",outs?`Outcomes addressed: ${outs}.`:"",r.notes?`Discuss: ${r.notes}`:""].filter(Boolean).join(" ");
+    }
+    const s1=`During the period ${period||"of this record"}, I was involved in the ${r.project} project${field?" in the field of "+field.toLowerCase():""}${r.desc?", which entailed "+r.desc.replace(/\.$/,"").toLowerCase():""}.`;
+    const s2=actsTxt?` My work covered ${actsTxt.toLowerCase()}.`:"";
+    const s3=r.detail?` Specifically, ${r.detail.replace(/\.$/,"")}.`:"";
+    const s4=(r.super||r.pm)?` This work was carried out under the supervision of ${r.super||r.pm}${r.pm&&r.super&&r.pm!==r.super?", with "+r.pm+" as project manager":""}.`:"";
+    const s5=lvl?` I operated at responsibility level ${lvl}.`:"";
+    const s6=outs?` Through this work I demonstrated ECSA outcome${(r.outcomes||[]).length>1?"s":""} ${outs}.`:"";
+    return s1+s2+s3+s4+s5+s6;
+  });
+  out.textContent=paras.join("\n\n")+"\n\n— Drafted by the built-in template writer. Read it over and personalise before submitting.";
+  toast("Draft written — no AI needed");
+}
+document.getElementById("aiTemplate").addEventListener("click",templateWrite);
+
 /* ================= init ================= */
 buildChips("meet-reviewed",REVIEW_OPTS);
 initRecordForm();
 (async()=>{
   await loadDB();
   document.getElementById("hdrName").textContent=db.profile.name;
+  if(db.aicfg){document.getElementById("ai-key").value=db.aicfg.key||"";document.getElementById("ai-proxy").value=db.aicfg.proxy||"";}
   document.getElementById("hdrMentor").textContent=db.profile.mentor;
   buildPlanTable();
   renderTers();renderRecords();renderIpd();renderMeetings();renderAiPick();
