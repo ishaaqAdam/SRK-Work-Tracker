@@ -128,6 +128,14 @@ td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle;}
   <div class="overall">
     <div class="row"><b>Journey to registration (experience + outcomes + IPD)</b><span class="pct" id="overallPct">0%</span></div>
     <div class="bar"><i id="overallBar"></i></div>
+    <div class="row" style="margin-top:10px;margin-bottom:0;align-items:center">
+      <span style="font-size:12px;color:var(--ink-soft);font-weight:700" id="saveNote">Autosaves on this device</span>
+      <span style="display:flex;gap:8px">
+        <button class="btn ghost small" id="btnExport">Export backup</button>
+        <button class="btn ghost small" id="btnImport">Import backup</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </span>
+    </div>
   </div>
 </header>
 
@@ -335,17 +343,44 @@ const DEFAULT_DB={
   ipd:[{id:"ipd-seed-1",date:"2025-09-08",venue:"Online",provider:"SAICE",presenter:"Lizelle du Preez",course:"Road to Registration for Candidate Engineers, Technologists and Technicians (online course)",type:"Training",hours:8,body:"CESA",valno:"2348-05/2028"}],
   meetings:[{id:"meet-seed-1",date:"2025-07-28",minutes:"no",ref:"",reviewed:["Training Plan","General"],comments:"Attend the Road to Registration course and consider doing honours at University of Pretoria",actions:"Road to Registration course; Tuks honours"}]
 };
+/* Layered persistence:
+   1. Claude artifact storage (when the page runs inside Claude)
+   2. the browser's own localStorage (normal browsers, GitHub Pages, local file)
+   3. in-memory as a last resort — plus manual Export/Import backups. */
 async function loadDB(){
   let v=null;
   try{if(window.storage&&window.storage.get){const r=await window.storage.get("ecsa-tracker");if(r&&r.value)v=r.value;}}catch(e){}
+  if(v===null){try{v=localStorage.getItem("ecsa-tracker");}catch(e){}}
   if(v===null&&mem["ecsa-tracker"])v=mem["ecsa-tracker"];
-  db=v?JSON.parse(v):JSON.parse(JSON.stringify(DEFAULT_DB));
-  // guard for older saves
+  try{db=v?JSON.parse(v):JSON.parse(JSON.stringify(DEFAULT_DB));}catch(e){db=JSON.parse(JSON.stringify(DEFAULT_DB));}
   Object.keys(DEFAULT_DB).forEach(k=>{if(db[k]===undefined)db[k]=JSON.parse(JSON.stringify(DEFAULT_DB[k]));});
 }
 async function saveDB(){
   const v=JSON.stringify(db); mem["ecsa-tracker"]=v;
-  try{if(window.storage&&window.storage.set)await window.storage.set("ecsa-tracker",v);}catch(e){}
+  let ok=false;
+  try{if(window.storage&&window.storage.set){await window.storage.set("ecsa-tracker",v);ok=true;}}catch(e){}
+  try{localStorage.setItem("ecsa-tracker",v);ok=true;}catch(e){}
+  if(!ok)setSaveNote("⚠ Couldn't save — use Export backup to keep your data");
+  else setSaveNote("Saved "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"}));
+}
+function setSaveNote(t){const n=document.getElementById("saveNote");if(n)n.textContent=t;}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="ecsa-tracker-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();toast("Backup downloaded");
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const data=JSON.parse(rd.result);
+    if(!data||typeof data!=="object"||!("records" in data)&&!("ipd" in data)){toast("That doesn't look like a tracker backup");return;}
+    if(!confirm("Replace everything on this device with the backup file?"))return;
+    db=data;Object.keys(DEFAULT_DB).forEach(k=>{if(db[k]===undefined)db[k]=JSON.parse(JSON.stringify(DEFAULT_DB[k]));});
+    saveDB();buildPlanTable();renderTers();renderRecords();renderIpd();renderMeetings();renderAiPick();refreshDash();
+    toast("Backup restored");
+  }catch(e){toast("Couldn't read that file");}};
+  rd.readAsText(file);
 }
 const uid=()=> "id-"+Date.now()+"-"+Math.floor(Math.random()*9999);
 const esc=s=> String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -760,6 +795,9 @@ initRecordForm();
   buildPlanTable();
   renderTers();renderRecords();renderIpd();renderMeetings();renderAiPick();
   refreshDash();
+  document.getElementById("btnExport").addEventListener("click",exportBackup);
+  document.getElementById("btnImport").addEventListener("click",()=>document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change",e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value="";});
 })();
 </script>
 </body>
