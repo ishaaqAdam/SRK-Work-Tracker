@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRK | ECSA Training & Experience Tracker</title>
+<style>
+:root{
+  --bg:#f4f3f1; --bg-pill:#fdfdfc; --bg-dark:#2b2b2c; --ink:#2b2b2c; --ink-soft:#8a8c8f;
+  --ink-on-dark:#f4f3f1; --line:#dedcd7; --accent:#EE7623; --accent-hover:#d5641a;
+  --accent-on-dark:#F89B5E; --ok:#1f7a4d; --grey:#939598;
+  --lvlA:#c9cbcd; --lvlB:#f6c79a; --lvlC:#f4a866; --lvlD:#EE7623; --lvlE:#c2531a;
+  --radius-pill:999px; --radius-card:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:80px;}
+.wrap{max-width:980px;margin:0 auto;padding:0 clamp(16px,4vw,40px);}
+header{padding:34px 0 18px;}
+.brand{font-weight:800;font-size:13px;letter-spacing:.08em;color:var(--grey);text-transform:uppercase;}
+.brand b{color:var(--accent);}
+h1{font-size:clamp(28px,6vw,42px);font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;}
+.sub{color:var(--ink-soft);font-size:15px;max-width:640px;}
+.overall{margin-top:18px;background:var(--bg-pill);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 20px;}
+.overall .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+.overall .pct{font-weight:800;font-size:20px;color:var(--accent);}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;}
+.bar i{display:block;height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .5s ease;}
+nav{position:sticky;top:0;z-index:50;background:linear-gradient(var(--bg) 75%,transparent);padding:12px 0 10px;}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;background:var(--bg-pill);border:1px solid var(--line);border-radius:var(--radius-pill);padding:9px 16px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;transition:.18s;white-space:nowrap;font-family:inherit;}
+.tab:hover{border-color:var(--accent);}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.tab .mini{font-weight:600;font-size:11px;opacity:.7;margin-left:5px;}
+.panel{display:none;padding-top:14px;}
+.panel.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel-head{margin:8px 0 18px;}
+.panel-head h2{font-size:24px;font-weight:800;letter-spacing:-.01em;}
+.panel-head p{color:var(--ink-soft);font-size:14.5px;max-width:680px;margin-top:4px;}
+.card{background:var(--bg-pill);border:1px solid var(--line);border-radius:var(--radius-card);padding:20px 22px;margin-bottom:14px;}
+.card h3{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tagz{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:rgba(238,118,35,.1);border-radius:999px;padding:2px 9px;}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.field label{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);}
+.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);outline:none;transition:.18s;width:100%;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
+.field textarea{min-height:74px;resize:vertical;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;user-select:none;transition:.15s;font-family:inherit;color:var(--ink);}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn{background:var(--accent);border:none;border-radius:var(--radius-pill);padding:11px 22px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.18s;}
+.btn:hover{background:var(--accent-hover);}
+.btn.ghost{background:var(--bg-pill);border:1px solid var(--line);color:var(--ink);}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn.small{padding:7px 14px;font-size:12.5px;}
+.btn.danger{background:#b3402a;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.entry{background:var(--bg-pill);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:16px 18px;margin-bottom:12px;}
+.entry h4{font-size:15px;font-weight:800;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.entry .meta{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin:2px 0 6px;}
+.entry p{font-size:13.5px;margin-top:4px;}
+.entry .pillrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.pill{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(238,118,35,.1);color:var(--accent);}
+.pill.grey{background:rgba(147,149,152,.15);color:#6a6c6e;}
+.entry .acts{display:flex;gap:8px;margin-top:10px;}
+.lvl-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800;color:#fff;flex:0 0 auto;}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;}
+.stat{background:var(--bg-pill);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 18px;}
+.stat .big{font-size:30px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .lbl{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:2px;}
+.stat .note{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+.stat .bar{margin-top:8px;height:8px;}
+.darkpanel{background:var(--bg-dark);border-radius:var(--radius-card);padding:22px 20px;margin-bottom:16px;color:var(--ink-on-dark);}
+.darkpanel h4{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:14px;}
+.hbar{margin-bottom:9px;}
+.hbar .top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px;gap:10px;}
+.hbar .top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hbar .trk{height:9px;background:#45464a;border-radius:999px;overflow:hidden;}
+.hbar .trk i{display:block;height:100%;background:var(--accent-on-dark);border-radius:999px;transition:width .5s;}
+.todo{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+.todo:last-child{border-bottom:none;}
+.todo .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;margin-top:5px;}
+.todo .dot.ok{background:var(--ok);}
+.todo .dot.warn{background:var(--accent);}
+.todo .dot.miss{background:#b3402a;}
+.tbl-wrap{background:var(--bg-pill);border:1px solid var(--line);border-radius:var(--radius-card);overflow-x:auto;margin-bottom:16px;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;background:var(--bg-dark);color:var(--ink-on-dark);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;white-space:nowrap;position:sticky;top:0;}
+td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle;}
+.sec-row td{background:var(--bg);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);}
+.plan-sel{border:1px solid var(--line);border-radius:8px;padding:5px 4px;font-family:inherit;font-weight:800;font-size:12px;background:var(--bg);color:var(--ink);width:48px;text-align:center;outline:none;}
+.plan-sel.lA{background:var(--lvlA);color:#fff;border-color:var(--lvlA);}
+.plan-sel.lB{background:var(--lvlB);border-color:var(--lvlB);}
+.plan-sel.lC{background:var(--lvlC);color:#fff;border-color:var(--lvlC);}
+.plan-sel.lD{background:var(--lvlD);color:#fff;border-color:var(--lvlD);}
+.plan-sel.lE{background:var(--lvlE);color:#fff;border-color:var(--lvlE);}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+.legend .lg{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+.legend .sw{width:14px;height:14px;border-radius:4px;}
+.why{margin-top:12px;background:var(--bg);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:10px 14px;font-size:13.5px;color:var(--ink-soft);}
+.why b{color:var(--ink);}
+.ai-out{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:14px;white-space:pre-wrap;line-height:1.65;min-height:120px;}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:8px;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;color:var(--ink-soft);font-size:13.5px;padding:24px 10px;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-dark);color:#fff;font-size:13.5px;font-weight:700;padding:11px 22px;border-radius:999px;transition:.3s;z-index:99;opacity:0;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.donut{width:150px;height:150px;border-radius:50%;position:relative;flex:0 0 auto;}
+.donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--bg-pill);}
+.donut .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;}
+.donut .ctr b{font-size:22px;}
+.donut .ctr span{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);}
+.flexrow{display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+@media (max-width:640px){.card{padding:16px;}h1{font-size:30px;}td,th{padding:7px 6px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand"><b>srk</b> consulting · Learning &amp; Development</div>
+  <h1>Training &amp; Experience Tracker</h1>
+  <p class="sub">ECSA Professional Engineer registration tracker for <b id="hdrName">Ishaaq Adam</b> — Candidate Engineer, Civil Engineering, SRK Consulting. Mentor: <b id="hdrMentor">Edrie du Plessis</b>.</p>
+  <div class="overall">
+    <div class="row"><b>Journey to registration (experience + outcomes + IPD)</b><span class="pct" id="overallPct">0%</span></div>
+    <div class="bar"><i id="overallBar"></i></div>
+  </div>
+</header>
+
+<nav><div class="tabs" id="tabs">
+  <button class="tab active" data-panel="dash">Dashboard</button>
+  <button class="tab" data-panel="summary">Summary of Training<span class="mini" id="m-summary"></span></button>
+  <button class="tab" data-panel="record">Detailed Training Record<span class="mini" id="m-record"></span></button>
+  <button class="tab" data-panel="plan">Work Training Plan</button>
+  <button class="tab" data-panel="ipd">IPD Activity Report<span class="mini" id="m-ipd"></span></button>
+  <button class="tab" data-panel="meetings">Mentor Meetings<span class="mini" id="m-meetings"></span></button>
+  <button class="tab" data-panel="ai">✦ AI Report Writer</button>
+</div></nav>
+
+<!-- ================= DASHBOARD ================= -->
+<section class="panel active" id="dash">
+  <div class="statgrid">
+    <div class="stat"><div class="big" id="stWeeks">0</div><div class="lbl">Weeks of experience</div><div class="bar"><i id="stWeeksBar"></i></div><div class="note">of ~156 weeks (3-year typical minimum)</div></div>
+    <div class="stat"><div class="big" id="stRecords">0</div><div class="lbl">Projects / activities logged</div><div class="note" id="stRecordsNote">Log work in the Detailed Training Record</div></div>
+    <div class="stat"><div class="big" id="stIPD">0 h</div><div class="lbl">IPD hours captured</div><div class="bar"><i id="stIPDBar"></i></div><div class="note">of 25 h/yr guideline · <span id="stIPDyr">0 h this year</span></div></div>
+    <div class="stat"><div class="big" id="stMeet">0</div><div class="lbl">Mentor meetings</div><div class="note" id="stMeetNote">No meetings recorded yet</div></div>
+  </div>
+
+  <div class="darkpanel">
+    <h4>ECSA outcome coverage — evidence logged per outcome</h4>
+    <div id="outcomeBars"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3>Responsibility level mix</h3>
+      <div class="flexrow"><div class="donut" id="lvlDonut"><div class="ctr"><b id="lvlDonutN">0</b><span>entries</span></div></div><div id="lvlLegend" style="flex:1;min-width:150px"></div></div>
+      <div class="why"><b>Aim:</b> evidence should climb from A (exposed) toward D–E (contributing / performing) over the 5-year plan.</div>
+    </div>
+    <div class="card"><h3>Fields of work</h3><div id="fieldBars"><div class="empty">No records yet</div></div></div>
+  </div>
+
+  <div class="card"><h3>What's done vs what's needed</h3><div id="todoList"></div></div>
+</section>
+
+<!-- ================= SUMMARY OF TRAINING (TER) ================= -->
+<section class="panel" id="summary">
+  <div class="panel-head"><h2>Summary of Training / Experience Reports</h2><p>ECSA Form AN2.3 (R-03-TES-PE). One entry per TER period — weeks are calculated automatically from the dates.</p></div>
+  <div class="card"><h3 id="terFormTitle">Add a period</h3>
+    <div class="grid3">
+      <div class="field"><label>Period No</label><input type="number" id="ter-period" min="1" placeholder="1"></div>
+      <div class="field"><label>From</label><input type="date" id="ter-from"></div>
+      <div class="field"><label>To</label><input type="date" id="ter-to"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Employer</label><input type="text" id="ter-employer" value="SRK Consulting"></div>
+      <div class="field"><label>Post held</label><input type="text" id="ter-post" placeholder="e.g. EST1 / Candidate Engineer"></div>
+    </div>
+    <div class="field"><label>Subject and type of work</label><textarea id="ter-subject" placeholder="e.g. Tailings dam design support, flood hydrology analyses, site inspections…"></textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="terSave">Save period</button><button class="btn ghost" id="terCancel" style="display:none">Cancel edit</button></div>
+  </div>
+  <div id="terList"></div>
+</section>
+
+<!-- ================= DETAILED TRAINING RECORD ================= -->
+<section class="panel" id="record">
+  <div class="panel-head"><h2>Detailed Training Record</h2><p>Capture as much as possible so TERs are easy to write later. The Field of work, Activities and Responsibility level dropdowns match your Excel exactly.</p></div>
+  <div class="card"><h3 id="recFormTitle">Log work</h3>
+    <div class="grid2">
+      <div class="field"><label>Project name</label><input type="text" id="rec-project" placeholder="e.g. Mine X TSF Expansion"></div>
+      <div class="field"><label>Short description</label><input type="text" id="rec-desc" placeholder="One-line summary"></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>Project manager</label><input type="text" id="rec-pm"></div>
+      <div class="field"><label>Direct supervisor</label><input type="text" id="rec-super"></div>
+      <div class="field"><label>Responsibility level</label><select id="rec-level"><option value="">— select —</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Start date</label><input type="date" id="rec-start"></div>
+      <div class="field"><label>End date</label><input type="date" id="rec-end"></div>
+    </div>
+    <div class="field"><label>Field / type of work <span style="color:var(--accent)">(Excel dropdown)</span></label><select id="rec-field"></select><input type="text" id="rec-fieldOther" placeholder="Specify other…" style="display:none;margin-top:6px"></div>
+    <div class="field"><label>Activities and functions — tap all that apply <span style="color:var(--accent)">(Excel dropdown)</span></label><div class="chips" id="rec-acts"></div><input type="text" id="rec-actsOther" placeholder="Specify other…" style="display:none;margin-top:6px"></div>
+    <div class="field"><label>Activity detail (specific task undertaken by you)</label><textarea id="rec-detail" placeholder="What exactly did you do? Software, methods, standards, deliverables…"></textarea></div>
+    <div class="field"><label>ECSA outcomes demonstrated — tap all that apply</label><div class="chips" id="rec-outs"></div></div>
+    <div class="field"><label>Notes / comments</label><textarea id="rec-notes"></textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="recSave">Save record</button><button class="btn ghost" id="recCancel" style="display:none">Cancel edit</button></div>
+  </div>
+  <div id="recList"></div>
+</section>
+
+<!-- ================= WORK TRAINING PLAN ================= -->
+<section class="panel" id="plan">
+  <div class="panel-head"><h2>Work Training Plan (WTP)</h2><p>Plan when and at what responsibility level each ECSA outcome will be met, per quarter, five years ahead. Changes save automatically.</p></div>
+  <div class="card"><h3>Responsibility levels</h3>
+    <div class="legend">
+      <div class="lg"><span class="sw" style="background:var(--lvlA)"></span>A — Being exposed</div>
+      <div class="lg"><span class="sw" style="background:var(--lvlB)"></span>B — Assisting</div>
+      <div class="lg"><span class="sw" style="background:var(--lvlC)"></span>C — Participating</div>
+      <div class="lg"><span class="sw" style="background:var(--lvlD)"></span>D — Contributing</div>
+      <div class="lg"><span class="sw" style="background:var(--lvlE)"></span>E — Performing</div>
+    </div>
+    <div class="why"><b>E — Performing:</b> works in a team without supervision and takes on problem-solving with at most limited guidance — responsibility appropriate to a registered person.</div>
+  </div>
+  <div class="tbl-wrap"><table id="planTable"></table></div>
+</section>
+
+<!-- ================= IPD ================= -->
+<section class="panel" id="ipd">
+  <div class="panel-head"><h2>IPD Activity Report</h2><p>ECSA Form AN4 (R-03-IPD-PE) — pre-registration CPD-type activities. Fields marked * are compulsory on the ECSA form.</p></div>
+  <div class="card"><h3 id="ipdFormTitle">Add an activity</h3>
+    <div class="grid3">
+      <div class="field"><label>Date attended *</label><input type="date" id="ipd-date"></div>
+      <div class="field"><label>Venue *</label><input type="text" id="ipd-venue" placeholder="Online / Johannesburg…"></div>
+      <div class="field"><label>Provider *</label><input type="text" id="ipd-provider" placeholder="SAICE, SAICE, ECSA…"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Lead presenter *</label><input type="text" id="ipd-presenter"></div>
+      <div class="field"><label>Name of course *</label><input type="text" id="ipd-course"></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>Type *</label><select id="ipd-type"><option>Training</option><option>Course</option><option>Conference</option><option>Seminar</option><option>Webinar</option><option>Workshop</option><option>Site visit</option><option>Mentorship</option><option>Self-study</option><option>Other</option></select></div>
+      <div class="field"><label>Hours *</label><input type="number" id="ipd-hours" min="0" step="0.5"></div>
+      <div class="field"><label>Validating body</label><input type="text" id="ipd-body" placeholder="CESA…"></div>
+    </div>
+    <div class="field"><label>Validation No.</label><input type="text" id="ipd-valno" placeholder="e.g. 2348-05/2028"></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="ipdSave">Save activity</button><button class="btn ghost" id="ipdCancel" style="display:none">Cancel edit</button></div>
+  </div>
+  <div id="ipdList"></div>
+</section>
+
+<!-- ================= MENTOR MEETINGS ================= -->
+<section class="panel" id="meetings">
+  <div class="panel-head"><h2>Mentor Meeting Register</h2><p>A register of mentor review meetings. This doesn't replace signed minutes for filing — the register just keeps the trail.</p></div>
+  <div class="card"><h3 id="meetFormTitle">Record a meeting</h3>
+    <div class="grid3">
+      <div class="field"><label>Date</label><input type="date" id="meet-date"></div>
+      <div class="field"><label>Minutes taken <span style="color:var(--accent)">(Excel dropdown)</span></label><select id="meet-minutes"><option>yes</option><option>no</option><option>-</option></select></div>
+      <div class="field"><label>Minutes ref no</label><input type="text" id="meet-ref"></div>
+    </div>
+    <div class="field"><label>Activities reviewed — tap all that apply <span style="color:var(--accent)">(Excel dropdown)</span></label><div class="chips" id="meet-reviewed"></div></div>
+    <div class="field"><label>Mentor comments / recommendations</label><textarea id="meet-comments"></textarea></div>
+    <div class="field"><label>Items to be actioned</label><textarea id="meet-actions"></textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="meetSave">Save meeting</button><button class="btn ghost" id="meetCancel" style="display:none">Cancel edit</button></div>
+  </div>
+  <div id="meetList"></div>
+</section>
+
+<!-- ================= AI WRITER ================= -->
+<section class="panel" id="ai">
+  <div class="panel-head"><h2>✦ AI Report Writer</h2><p>Turns your logged records into written paragraphs — TER-ready narrative in the first person, referencing ECSA outcomes and responsibility levels. Pick the records to include, choose a style, generate, then edit and copy.</p></div>
+  <div class="card"><h3>1 · Choose source records</h3>
+    <div id="aiRecPick"><div class="empty">Log some work in the Detailed Training Record first — the writer builds from those entries.</div></div>
+  </div>
+  <div class="card"><h3>2 · Style & extras</h3>
+    <div class="grid2">
+      <div class="field"><label>Writing style</label><select id="ai-style">
+        <option value="ter">Formal TER narrative (first person, past tense)</option>
+        <option value="summary">Concise experience summary</option>
+        <option value="meeting">Mentor meeting prep — progress talking points</option>
+        <option value="cv">CV / profile project descriptions</option>
+      </select></div>
+      <div class="field"><label>Length</label><select id="ai-length"><option value="one paragraph per record">One paragraph per record</option><option value="two to three detailed paragraphs per record">Detailed (2–3 paragraphs per record)</option><option value="a single combined narrative covering all records">Single combined narrative</option></select></div>
+    </div>
+    <div class="field"><label>Anything to emphasise (optional)</label><input type="text" id="ai-extra" placeholder="e.g. emphasise growth from level B to C, mention mentor guidance…"></div>
+    <button class="btn" id="aiGo">Write my report</button>
+  </div>
+  <div class="card"><h3>3 · Output</h3>
+    <div class="ai-out" id="aiOut">Your generated paragraphs will appear here.</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost small" id="aiCopy">Copy text</button><button class="btn ghost small" id="aiRedo">Regenerate</button></div>
+  </div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= constants (from the Excel dropdowns) ================= */
+const FIELDS=["Structural Engineering","Transportation","Water Engineering","Geotechnical Engineering","Tailings Dams","Flood Hydrology","Water Quality","Hydraulic Structures","Mining","Tunnels","Waste","Roads/Rail","Disaster Management","Contract Admin and Management","Coastal Engineering","Environmental Engineering","Construction","Urban and Community Planning","Material Science","Other (specify)"];
+const ACTIVITIES=["Conceptualisation","Feasibility","Research and Development","Planning","Analysis","Optimisation","Reporting","Design","Procurement","Contracts","Implementation","Construction/Manufacturing","Risk and Safety Mitigation","Commissioning","Operations","Maintenance","Budgeting","Costing","Financial Management","Project Management","Team Management","Quality Assurance","Communication","Materials and Testing","Other (specify)"];
+const OUTCOMES=[
+ {n:1,g:"Group A",t:"Define, investigate, analyse engineering problems"},
+ {n:2,g:"Group A",t:"Design or develop solutions to engineering problems"},
+ {n:3,g:"Group A",t:"Comprehend and apply advanced knowledge"},
+ {n:4,g:"Group B",t:"Manage part of or all of an engineering activity"},
+ {n:5,g:"Group B",t:"Communicate clearly"},
+ {n:6,g:"Group C",t:"Recognise and address social, cultural, environmental effects"},
+ {n:7,g:"Group C",t:"Meet legal and regulatory requirements"},
+ {n:8,g:"Group D",t:"Behave ethically"},
+ {n:9,g:"Group D",t:"Exercise sound judgement"},
+ {n:11,g:"Group E",t:"Undertake professional development"}
+];
+const REVIEW_OPTS=["Training Plan","Progress in Workplace","Outcomes","General"];
+const YEARS=[2024,2025,2026,2027,2028];
+const LVL_COLORS={A:"var(--lvlA)",B:"var(--lvlB)",C:"var(--lvlC)",D:"var(--lvlD)",E:"var(--lvlE)"};
+const LVL_DESC={A:"Being exposed",B:"Assisting",C:"Participating",D:"Contributing",E:"Performing"};
+
+/* ================= state & storage ================= */
+let db=null, mem={};
+const DEFAULT_DB={
+  profile:{name:"Ishaaq Adam",initials:"Adam I",mentor:"Edrie du Plessis",position:"EST1",company:"SRK Consulting",status:"Candidate Engineer",discipline:"Civil Engineering"},
+  ters:[],
+  records:[],
+  plan:{},
+  ipd:[{id:"ipd-seed-1",date:"2025-09-08",venue:"Online",provider:"SAICE",presenter:"Lizelle du Preez",course:"Road to Registration for Candidate Engineers, Technologists and Technicians (online course)",type:"Training",hours:8,body:"CESA",valno:"2348-05/2028"}],
+  meetings:[{id:"meet-seed-1",date:"2025-07-28",minutes:"no",ref:"",reviewed:["Training Plan","General"],comments:"Attend the Road to Registration course and consider doing honours at University of Pretoria",actions:"Road to Registration course; Tuks honours"}]
+};
+async function loadDB(){
+  let v=null;
+  try{if(window.storage&&window.storage.get){const r=await window.storage.get("ecsa-tracker");if(r&&r.value)v=r.value;}}catch(e){}
+  if(v===null&&mem["ecsa-tracker"])v=mem["ecsa-tracker"];
+  db=v?JSON.parse(v):JSON.parse(JSON.stringify(DEFAULT_DB));
+  // guard for older saves
+  Object.keys(DEFAULT_DB).forEach(k=>{if(db[k]===undefined)db[k]=JSON.parse(JSON.stringify(DEFAULT_DB[k]));});
+}
+async function saveDB(){
+  const v=JSON.stringify(db); mem["ecsa-tracker"]=v;
+  try{if(window.storage&&window.storage.set)await window.storage.set("ecsa-tracker",v);}catch(e){}
+}
+const uid=()=> "id-"+Date.now()+"-"+Math.floor(Math.random()*9999);
+const esc=s=> String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=d=> d? new Date(d+"T00:00:00").toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"}):"—";
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ================= tabs ================= */
+function showPanel(id){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.panel===id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)showPanel(t.dataset.panel);});
+
+/* ================= chip groups ================= */
+function buildChips(containerId,options,onToggle){
+  const c=document.getElementById(containerId);c.innerHTML="";
+  options.forEach(o=>{
+    const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o;b.dataset.v=o;
+    b.addEventListener("click",()=>{b.classList.toggle("on");if(onToggle)onToggle();});
+    c.appendChild(b);
+  });
+}
+const chipValues=id=> Array.from(document.querySelectorAll("#"+id+" .chip.on")).map(b=>b.dataset.v);
+function setChips(id,vals){document.querySelectorAll("#"+id+" .chip").forEach(b=>b.classList.toggle("on",(vals||[]).includes(b.dataset.v)));}
+
+/* ================= SUMMARY OF TRAINING (TER) ================= */
+let terEdit=null;
+function weeksBetween(a,b){if(!a||!b)return 0;const ms=new Date(b)-new Date(a);return ms>0?Math.round(ms/6048e5*10)/10:0;}
+function renderTers(){
+  const list=document.getElementById("terList");
+  const rows=[...db.ters].sort((a,b)=>(a.period||0)-(b.period||0));
+  list.innerHTML=rows.length?"":"<div class='empty'>No TER periods yet — add your first period above.</div>";
+  rows.forEach(t=>{
+    const d=document.createElement("div");d.className="entry";
+    d.innerHTML=`<h4><span>Period ${esc(t.period)} · ${esc(t.post||"")}</span><span class="pill grey">${weeksBetween(t.from,t.to)} weeks</span></h4>
+      <div class="meta">${fmtDate(t.from)} → ${fmtDate(t.to)} · ${esc(t.employer||"")}</div>
+      <p>${esc(t.subject||"")}</p>
+      <div class="acts"><button class="btn ghost small" data-e="${t.id}">Edit</button><button class="btn ghost small" data-d="${t.id}">Delete</button></div>`;
+    list.appendChild(d);
+  });
+  list.onclick=e=>{
+    const eid=e.target.dataset.e,did=e.target.dataset.d;
+    if(eid){const t=db.ters.find(x=>x.id===eid);terEdit=eid;
+      document.getElementById("ter-period").value=t.period;document.getElementById("ter-from").value=t.from;document.getElementById("ter-to").value=t.to;
+      document.getElementById("ter-employer").value=t.employer;document.getElementById("ter-post").value=t.post;document.getElementById("ter-subject").value=t.subject;
+      document.getElementById("terFormTitle").textContent="Edit period "+t.period;document.getElementById("terCancel").style.display="";window.scrollTo({top:0,behavior:"smooth"});}
+    if(did&&confirm("Delete this period?")){db.ters=db.ters.filter(x=>x.id!==did);saveDB();renderTers();refreshDash();}
+  };
+}
+document.getElementById("terSave").addEventListener("click",()=>{
+  const t={id:terEdit||uid(),period:+document.getElementById("ter-period").value||db.ters.length+1,
+    from:document.getElementById("ter-from").value,to:document.getElementById("ter-to").value,
+    employer:document.getElementById("ter-employer").value.trim(),post:document.getElementById("ter-post").value.trim(),
+    subject:document.getElementById("ter-subject").value.trim()};
+  if(!t.from||!t.to){toast("Add From and To dates");return;}
+  if(terEdit){db.ters=db.ters.map(x=>x.id===terEdit?t:x);}else db.ters.push(t);
+  terEdit=null;document.getElementById("terFormTitle").textContent="Add a period";document.getElementById("terCancel").style.display="none";
+  ["ter-period","ter-from","ter-to","ter-post","ter-subject"].forEach(i=>document.getElementById(i).value="");
+  saveDB();renderTers();refreshDash();toast("Period saved");
+});
+document.getElementById("terCancel").addEventListener("click",()=>{terEdit=null;document.getElementById("terFormTitle").textContent="Add a period";document.getElementById("terCancel").style.display="none";});
+
+/* ================= DETAILED TRAINING RECORD ================= */
+let recEdit=null;
+function initRecordForm(){
+  const sel=document.getElementById("rec-field");sel.innerHTML="<option value=''>— select —</option>"+FIELDS.map(f=>`<option>${f}</option>`).join("");
+  sel.addEventListener("change",()=>{document.getElementById("rec-fieldOther").style.display=sel.value==="Other (specify)"?"":"none";});
+  buildChips("rec-acts",ACTIVITIES,()=>{document.getElementById("rec-actsOther").style.display=chipValues("rec-acts").includes("Other (specify)")?"":"none";});
+  buildChips("rec-outs",OUTCOMES.map(o=>o.n+". "+o.t));
+}
+function renderRecords(){
+  const list=document.getElementById("recList");
+  const rows=[...db.records].sort((a,b)=>(b.start||"").localeCompare(a.start||""));
+  list.innerHTML=rows.length?"":"<div class='empty'>Nothing logged yet — capture your first project above.</div>";
+  rows.forEach(r=>{
+    const d=document.createElement("div");d.className="entry";
+    const lvl=r.level?`<span class="lvl-badge" style="background:${LVL_COLORS[r.level]}" title="${LVL_DESC[r.level]}">${r.level}</span>`:"";
+    d.innerHTML=`<h4><span style="display:flex;align-items:center;gap:8px">${lvl}${esc(r.project||"Untitled")}</span><span class="pill">${esc(r.field==="Other (specify)"?r.fieldOther:r.field||"")}</span></h4>
+      <div class="meta">${fmtDate(r.start)} → ${fmtDate(r.end)} · PM: ${esc(r.pm||"—")} · Supervisor: ${esc(r.super||"—")}</div>
+      <p><b>${esc(r.desc||"")}</b></p><p>${esc(r.detail||"")}</p>
+      ${r.notes?`<p style="color:var(--ink-soft)">📝 ${esc(r.notes)}</p>`:""}
+      <div class="pillrow">${(r.activities||[]).map(a=>`<span class="pill grey">${esc(a==="Other (specify)"?r.actsOther:a)}</span>`).join("")}</div>
+      <div class="pillrow">${(r.outcomes||[]).map(o=>`<span class="pill">Outcome ${esc(o.split(".")[0])}</span>`).join("")}</div>
+      <div class="acts"><button class="btn ghost small" data-e="${r.id}">Edit</button><button class="btn ghost small" data-d="${r.id}">Delete</button></div>`;
+    list.appendChild(d);
+  });
+  list.onclick=e=>{
+    const eid=e.target.dataset.e,did=e.target.dataset.d;
+    if(eid){const r=db.records.find(x=>x.id===eid);recEdit=eid;
+      ["project","desc","pm","detail","notes"].forEach(k=>document.getElementById("rec-"+k).value=r[k]||"");
+      document.getElementById("rec-super").value=r.super||"";document.getElementById("rec-level").value=r.level||"";
+      document.getElementById("rec-start").value=r.start||"";document.getElementById("rec-end").value=r.end||"";
+      document.getElementById("rec-field").value=r.field||"";document.getElementById("rec-fieldOther").value=r.fieldOther||"";
+      document.getElementById("rec-fieldOther").style.display=r.field==="Other (specify)"?"":"none";
+      setChips("rec-acts",r.activities);document.getElementById("rec-actsOther").value=r.actsOther||"";
+      document.getElementById("rec-actsOther").style.display=(r.activities||[]).includes("Other (specify)")?"":"none";
+      setChips("rec-outs",r.outcomes);
+      document.getElementById("recFormTitle").textContent="Edit record";document.getElementById("recCancel").style.display="";window.scrollTo({top:0,behavior:"smooth"});}
+    if(did&&confirm("Delete this record?")){db.records=db.records.filter(x=>x.id!==did);saveDB();renderRecords();refreshDash();renderAiPick();}
+  };
+}
+document.getElementById("recSave").addEventListener("click",()=>{
+  const r={id:recEdit||uid(),
+    project:document.getElementById("rec-project").value.trim(),desc:document.getElementById("rec-desc").value.trim(),
+    pm:document.getElementById("rec-pm").value.trim(),super:document.getElementById("rec-super").value.trim(),
+    level:document.getElementById("rec-level").value,start:document.getElementById("rec-start").value,end:document.getElementById("rec-end").value,
+    field:document.getElementById("rec-field").value,fieldOther:document.getElementById("rec-fieldOther").value.trim(),
+    activities:chipValues("rec-acts"),actsOther:document.getElementById("rec-actsOther").value.trim(),
+    detail:document.getElementById("rec-detail").value.trim(),outcomes:chipValues("rec-outs"),
+    notes:document.getElementById("rec-notes").value.trim()};
+  if(!r.project){toast("Give the record a project name");return;}
+  if(recEdit){db.records=db.records.map(x=>x.id===recEdit?r:x);}else db.records.push(r);
+  recEdit=null;document.getElementById("recFormTitle").textContent="Log work";document.getElementById("recCancel").style.display="none";
+  ["rec-project","rec-desc","rec-pm","rec-super","rec-start","rec-end","rec-fieldOther","rec-actsOther","rec-detail","rec-notes"].forEach(i=>document.getElementById(i).value="");
+  document.getElementById("rec-field").value="";document.getElementById("rec-level").value="";
+  setChips("rec-acts",[]);setChips("rec-outs",[]);
+  document.getElementById("rec-fieldOther").style.display="none";document.getElementById("rec-actsOther").style.display="none";
+  saveDB();renderRecords();refreshDash();renderAiPick();toast("Record saved");
+});
+document.getElementById("recCancel").addEventListener("click",()=>{recEdit=null;document.getElementById("recFormTitle").textContent="Log work";document.getElementById("recCancel").style.display="none";});
+
+/* ================= WORK TRAINING PLAN ================= */
+function buildPlanTable(){
+  const tbl=document.getElementById("planTable");
+  let html="<tr><th style='min-width:170px'>ECSA Outcome</th>";
+  YEARS.forEach(y=>{html+=`<th colspan="4" style="text-align:center">${y}</th>`;});
+  html+="</tr><tr><th></th>";
+  YEARS.forEach(()=>{["Q1","Q2","Q3","Q4"].forEach(q=>html+=`<th style="text-align:center">${q}</th>`);});
+  html+="</tr>";
+  let lastGroup="";
+  OUTCOMES.forEach(o=>{
+    if(o.g!==lastGroup){html+=`<tr class="sec-row"><td colspan="21">${o.g}</td></tr>`;lastGroup=o.g;}
+    html+=`<tr><td style="font-weight:700;font-size:12.5px"><b style="color:var(--accent)">${o.n}</b> · ${o.t}</td>`;
+    YEARS.forEach(y=>{[1,2,3,4].forEach(q=>{
+      const key=`o${o.n}-y${y}-q${q}`;const v=db.plan[key]||"";
+      html+=`<td style="text-align:center"><select class="plan-sel ${v?"l"+v:""}" data-k="${key}"><option value=""${v===""?" selected":""}>–</option>${["A","B","C","D","E"].map(l=>`<option${v===l?" selected":""}>${l}</option>`).join("")}</select></td>`;
+    });});
+    html+="</tr>";
+  });
+  tbl.innerHTML=html;
+  tbl.querySelectorAll(".plan-sel").forEach(s=>s.addEventListener("change",()=>{
+    const v=s.value;if(v)db.plan[s.dataset.k]=v;else delete db.plan[s.dataset.k];
+    s.className="plan-sel"+(v?" l"+v:"");saveDB();
+  }));
+}
+
+/* ================= IPD ================= */
+let ipdEdit=null;
+function renderIpd(){
+  const list=document.getElementById("ipdList");
+  const rows=[...db.ipd].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const total=db.ipd.reduce((s,x)=>s+(+x.hours||0),0);
+  list.innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b>Total IPD hours captured</b><span style="font-size:24px;font-weight:800;color:var(--accent)">${total} h</span></div>`;
+  if(!rows.length)list.innerHTML+="<div class='empty'>No IPD activities yet.</div>";
+  rows.forEach((a,i)=>{
+    const d=document.createElement("div");d.className="entry";
+    d.innerHTML=`<h4><span>${esc(a.course||"Untitled activity")}</span><span class="pill">${(+a.hours||0)} h</span></h4>
+      <div class="meta">${fmtDate(a.date)} · ${esc(a.venue||"")} · ${esc(a.provider||"")}${a.presenter?" · "+esc(a.presenter):""}</div>
+      <div class="pillrow"><span class="pill grey">${esc(a.type||"")}</span>${a.body?`<span class="pill grey">Validated: ${esc(a.body)}</span>`:""}${a.valno?`<span class="pill grey">${esc(a.valno)}</span>`:""}</div>
+      <div class="acts"><button class="btn ghost small" data-e="${a.id}">Edit</button><button class="btn ghost small" data-d="${a.id}">Delete</button></div>`;
+    list.appendChild(d);
+  });
+  list.onclick=e=>{
+    const eid=e.target.dataset.e,did=e.target.dataset.d;
+    if(eid){const a=db.ipd.find(x=>x.id===eid);ipdEdit=eid;
+      ["date","venue","provider","presenter","course","hours","body","valno"].forEach(k=>document.getElementById("ipd-"+k).value=a[k]||"");
+      document.getElementById("ipd-type").value=a.type||"Training";
+      document.getElementById("ipdFormTitle").textContent="Edit activity";document.getElementById("ipdCancel").style.display="";window.scrollTo({top:0,behavior:"smooth"});}
+    if(did&&confirm("Delete this activity?")){db.ipd=db.ipd.filter(x=>x.id!==did);saveDB();renderIpd();refreshDash();}
+  };
+}
+document.getElementById("ipdSave").addEventListener("click",()=>{
+  const a={id:ipdEdit||uid(),date:document.getElementById("ipd-date").value,venue:document.getElementById("ipd-venue").value.trim(),
+    provider:document.getElementById("ipd-provider").value.trim(),presenter:document.getElementById("ipd-presenter").value.trim(),
+    course:document.getElementById("ipd-course").value.trim(),type:document.getElementById("ipd-type").value,
+    hours:+document.getElementById("ipd-hours").value||0,body:document.getElementById("ipd-body").value.trim(),valno:document.getElementById("ipd-valno").value.trim()};
+  if(!a.course||!a.date){toast("Date and course name are compulsory");return;}
+  if(ipdEdit){db.ipd=db.ipd.map(x=>x.id===ipdEdit?a:x);}else db.ipd.push(a);
+  ipdEdit=null;document.getElementById("ipdFormTitle").textContent="Add an activity";document.getElementById("ipdCancel").style.display="none";
+  ["date","venue","provider","presenter","course","hours","body","valno"].forEach(k=>document.getElementById("ipd-"+k).value="");
+  saveDB();renderIpd();refreshDash();toast("IPD activity saved");
+});
+document.getElementById("ipdCancel").addEventListener("click",()=>{ipdEdit=null;document.getElementById("ipdFormTitle").textContent="Add an activity";document.getElementById("ipdCancel").style.display="none";});
+
+/* ================= MENTOR MEETINGS ================= */
+let meetEdit=null;
+function renderMeetings(){
+  const list=document.getElementById("meetList");
+  const rows=[...db.meetings].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  list.innerHTML=rows.length?"":"<div class='empty'>No meetings recorded yet.</div>";
+  rows.forEach(m=>{
+    const d=document.createElement("div");d.className="entry";
+    d.innerHTML=`<h4><span>${fmtDate(m.date)}</span><span class="pill ${m.minutes==="yes"?"":"grey"}">Minutes: ${esc(m.minutes||"-")}${m.ref?" · "+esc(m.ref):""}</span></h4>
+      <div class="pillrow">${(m.reviewed||[]).map(r=>`<span class="pill grey">${esc(r)}</span>`).join("")}</div>
+      ${m.comments?`<p><b>Mentor:</b> ${esc(m.comments)}</p>`:""}
+      ${m.actions?`<p><b>Action:</b> ${esc(m.actions)}</p>`:""}
+      <div class="acts"><button class="btn ghost small" data-e="${m.id}">Edit</button><button class="btn ghost small" data-d="${m.id}">Delete</button></div>`;
+    list.appendChild(d);
+  });
+  list.onclick=e=>{
+    const eid=e.target.dataset.e,did=e.target.dataset.d;
+    if(eid){const m=db.meetings.find(x=>x.id===eid);meetEdit=eid;
+      document.getElementById("meet-date").value=m.date||"";document.getElementById("meet-minutes").value=m.minutes||"-";
+      document.getElementById("meet-ref").value=m.ref||"";setChips("meet-reviewed",m.reviewed);
+      document.getElementById("meet-comments").value=m.comments||"";document.getElementById("meet-actions").value=m.actions||"";
+      document.getElementById("meetFormTitle").textContent="Edit meeting";document.getElementById("meetCancel").style.display="";window.scrollTo({top:0,behavior:"smooth"});}
+    if(did&&confirm("Delete this meeting?")){db.meetings=db.meetings.filter(x=>x.id!==did);saveDB();renderMeetings();refreshDash();}
+  };
+}
+document.getElementById("meetSave").addEventListener("click",()=>{
+  const m={id:meetEdit||uid(),date:document.getElementById("meet-date").value,minutes:document.getElementById("meet-minutes").value,
+    ref:document.getElementById("meet-ref").value.trim(),reviewed:chipValues("meet-reviewed"),
+    comments:document.getElementById("meet-comments").value.trim(),actions:document.getElementById("meet-actions").value.trim()};
+  if(!m.date){toast("Add the meeting date");return;}
+  if(meetEdit){db.meetings=db.meetings.map(x=>x.id===meetEdit?m:x);}else db.meetings.push(m);
+  meetEdit=null;document.getElementById("meetFormTitle").textContent="Record a meeting";document.getElementById("meetCancel").style.display="none";
+  ["meet-date","meet-ref","meet-comments","meet-actions"].forEach(i=>document.getElementById(i).value="");
+  setChips("meet-reviewed",[]);
+  saveDB();renderMeetings();refreshDash();toast("Meeting saved");
+});
+document.getElementById("meetCancel").addEventListener("click",()=>{meetEdit=null;document.getElementById("meetFormTitle").textContent="Record a meeting";document.getElementById("meetCancel").style.display="none";});
+
+/* ================= DASHBOARD ================= */
+function refreshDash(){
+  // stats
+  const weeks=db.ters.reduce((s,t)=>s+weeksBetween(t.from,t.to),0);
+  document.getElementById("stWeeks").textContent=Math.round(weeks);
+  document.getElementById("stWeeksBar").style.width=Math.min(100,weeks/156*100)+"%";
+  document.getElementById("stRecords").textContent=db.records.length;
+  document.getElementById("stRecordsNote").textContent=db.records.length?`${db.records.filter(r=>["D","E"].includes(r.level)).length} at level D–E`:"Log work in the Detailed Training Record";
+  const totalIPD=db.ipd.reduce((s,x)=>s+(+x.hours||0),0);
+  const yr=new Date().getFullYear();
+  const yrIPD=db.ipd.filter(x=>(x.date||"").startsWith(String(yr))).reduce((s,x)=>s+(+x.hours||0),0);
+  document.getElementById("stIPD").textContent=totalIPD+" h";
+  document.getElementById("stIPDyr").textContent=yrIPD+" h this year";
+  document.getElementById("stIPDBar").style.width=Math.min(100,yrIPD/25*100)+"%";
+  document.getElementById("stMeet").textContent=db.meetings.length;
+  const lastMeet=[...db.meetings].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+  document.getElementById("stMeetNote").textContent=lastMeet?"Last: "+fmtDate(lastMeet.date):"No meetings recorded yet";
+  // tab minis
+  document.getElementById("m-summary").textContent=db.ters.length||"";
+  document.getElementById("m-record").textContent=db.records.length||"";
+  document.getElementById("m-ipd").textContent=db.ipd.length||"";
+  document.getElementById("m-meetings").textContent=db.meetings.length||"";
+  // outcome bars
+  const ob=document.getElementById("outcomeBars");ob.innerHTML="";
+  const counts=OUTCOMES.map(o=>({o,n:db.records.filter(r=>(r.outcomes||[]).some(x=>x.startsWith(o.n+".")||x.startsWith(o.n+" "))).length}));
+  const maxN=Math.max(1,...counts.map(c=>c.n));
+  counts.forEach(c=>{
+    ob.innerHTML+=`<div class="hbar"><div class="top"><span>${c.o.n} · ${c.o.t}</span><span>${c.n}</span></div><div class="trk"><i style="width:${c.n/maxN*100}%"></i></div></div>`;
+  });
+  // level donut
+  const lvls=["A","B","C","D","E"];
+  const lc=lvls.map(l=>db.records.filter(r=>r.level===l).length);
+  const totalL=lc.reduce((a,b)=>a+b,0);
+  document.getElementById("lvlDonutN").textContent=totalL;
+  const donut=document.getElementById("lvlDonut");
+  if(totalL){let acc=0;const segs=lvls.map((l,i)=>{const from=acc/totalL*100;acc+=lc[i];const to=acc/totalL*100;
+    return `${getComputedStyle(document.documentElement).getPropertyValue("--lvl"+l)} ${from}% ${to}%`;});
+    donut.style.background=`conic-gradient(${segs.join(",")})`;
+  }else donut.style.background="conic-gradient(var(--line) 0 100%)";
+  document.getElementById("lvlLegend").innerHTML=lvls.map((l,i)=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:5px"><span class="sw" style="width:13px;height:13px;border-radius:4px;background:var(--lvl${l})"></span>${l} — ${LVL_DESC[l]}<span style="margin-left:auto;color:var(--ink-soft)">${lc[i]}</span></div>`).join("");
+  // field bars
+  const fb=document.getElementById("fieldBars");
+  const fmap={};db.records.forEach(r=>{const f=r.field==="Other (specify)"?(r.fieldOther||"Other"):r.field;if(f)fmap[f]=(fmap[f]||0)+1;});
+  const fl=Object.entries(fmap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(fl.length){const mx=fl[0][1];
+    fb.innerHTML=fl.map(([f,n])=>`<div class="hbar"><div class="top"><span>${esc(f)}</span><span>${n}</span></div><div class="trk" style="background:var(--line)"><i style="width:${n/mx*100}%;background:var(--accent)"></i></div></div>`).join("");
+  }else fb.innerHTML="<div class='empty'>No records yet</div>";
+  // todo list
+  const todos=[];
+  const covered=counts.filter(c=>c.n>0).length;
+  todos.push({s:covered===OUTCOMES.length?"ok":covered>0?"warn":"miss",t:`Outcome coverage: <b>${covered} of ${OUTCOMES.length}</b> ECSA outcomes have logged evidence${covered<OUTCOMES.length?" — missing: "+counts.filter(c=>!c.n).map(c=>c.o.n).join(", "):""}`});
+  const de=counts.filter(c=>db.records.some(r=>["D","E"].includes(r.level)&&(r.outcomes||[]).some(x=>x.startsWith(c.o.n+".")))).length;
+  todos.push({s:de===OUTCOMES.length?"ok":de>0?"warn":"miss",t:`Level D–E evidence: <b>${de} of ${OUTCOMES.length}</b> outcomes shown at Contributing/Performing level — ECSA looks for this at registration`});
+  todos.push({s:weeks>=156?"ok":weeks>=52?"warn":"miss",t:`Experience: <b>${Math.round(weeks)} weeks</b> captured in TER periods (typical minimum ±156 weeks / 3 years)`});
+  todos.push({s:yrIPD>=25?"ok":yrIPD>0?"warn":"miss",t:`IPD this year: <b>${yrIPD} h</b> of the 25 h/yr guideline (${totalIPD} h total)`});
+  const daysSince=lastMeet?Math.round((Date.now()-new Date(lastMeet.date))/864e5):null;
+  todos.push({s:daysSince===null?"miss":daysSince<=92?"ok":"warn",t:daysSince===null?"No mentor meetings recorded — schedule one with your mentor":`Last mentor meeting <b>${daysSince} days ago</b>${daysSince>92?" — aim for at least quarterly reviews":""}`});
+  const planned=Object.keys(db.plan).length;
+  todos.push({s:planned>=OUTCOMES.length*4?"ok":planned>0?"warn":"miss",t:`Work Training Plan: <b>${planned}</b> quarter-cells planned across the 5 years`});
+  const openActions=db.meetings.filter(m=>m.actions).length;
+  if(openActions)todos.push({s:"warn",t:`<b>${openActions}</b> meeting(s) have action items — check the Mentor Meetings tab`});
+  document.getElementById("todoList").innerHTML=todos.map(t=>`<div class="todo"><span class="dot ${t.s}"></span><span>${t.t}</span></div>`).join("");
+  // overall %
+  const p1=Math.min(1,weeks/156),p2=covered/OUTCOMES.length,p3=Math.min(1,totalIPD/(25*3)),p4=Math.min(1,de/OUTCOMES.length);
+  const overall=Math.round((p1*0.4+p2*0.25+p4*0.2+p3*0.15)*100);
+  document.getElementById("overallPct").textContent=overall+"%";
+  document.getElementById("overallBar").style.width=overall+"%";
+}
+
+/* ================= AI REPORT WRITER ================= */
+function renderAiPick(){
+  const box=document.getElementById("aiRecPick");
+  if(!db.records.length){box.innerHTML="<div class='empty'>Log some work in the Detailed Training Record first — the writer builds from those entries.</div>";return;}
+  box.innerHTML=[...db.records].sort((a,b)=>(b.start||"").localeCompare(a.start||"")).map(r=>`
+    <label style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px">
+      <input type="checkbox" class="ai-pick" value="${r.id}" checked style="margin-top:3px;accent-color:var(--accent)">
+      <span><b>${esc(r.project||"Untitled")}</b> <span style="color:var(--ink-soft)">· ${fmtDate(r.start)} · Level ${esc(r.level||"–")} · ${esc(r.field==="Other (specify)"?r.fieldOther:r.field||"")}</span></span>
+    </label>`).join("");
+}
+function recordText(r){
+  return {project:r.project,description:r.desc,period:(r.start||"?")+" to "+(r.end||"?"),
+    project_manager:r.pm,direct_supervisor:r.super,
+    field_of_work:r.field==="Other (specify)"?r.fieldOther:r.field,
+    activities:(r.activities||[]).map(a=>a==="Other (specify)"?r.actsOther:a),
+    activity_detail:r.detail,responsibility_level:r.level?`${r.level} (${LVL_DESC[r.level]})`:"",
+    ecsa_outcomes:r.outcomes||[],notes:r.notes};
+}
+async function runAI(){
+  const picked=Array.from(document.querySelectorAll(".ai-pick:checked")).map(c=>c.value);
+  const recs=db.records.filter(r=>picked.includes(r.id));
+  const out=document.getElementById("aiOut");
+  if(!recs.length){out.textContent="Select at least one record above.";return;}
+  const style=document.getElementById("ai-style").value;
+  const length=document.getElementById("ai-length").value;
+  const extra=document.getElementById("ai-extra").value.trim();
+  const styleMap={
+    ter:"a formal ECSA Training and Experience Report (TER) narrative. Write in the first person ('I'), past tense, professional South African engineering register. For each record explain what the project was, what the candidate specifically did, the methods/standards used, the responsibility level held (using ECSA's A–E scale) and which ECSA outcomes were demonstrated and how.",
+    summary:"a concise professional experience summary. First person, tight and factual, no fluff.",
+    meeting:"talking points to present at a mentor review meeting: progress made, responsibility level growth, outcomes addressed, and suggested discussion items. Use short paragraphs.",
+    cv:"polished CV project descriptions: third person implied, action-verb led, quantified where possible, 3-5 lines each."};
+  const btn=document.getElementById("aiGo");
+  btn.disabled=true;btn.innerHTML="<span class='spin'></span>Writing…";
+  out.textContent="Thinking about your records…";
+  try{
+    const prompt=`You are helping ${db.profile.name}, a ${db.profile.status} (${db.profile.discipline}) at ${db.profile.company}, mentored by ${db.profile.mentor}, prepare written material for ECSA Professional Engineer registration.
+
+Write ${styleMap[style]}
+Length: ${length}.
+${extra?"Also: "+extra:""}
+
+Rules: use only the facts given below — do not invent projects, numbers, names or standards not provided. If a field is empty, simply omit it. Plain text only, no markdown headings or bullets unless the style is meeting talking points. British/South African spelling.
+
+Records (JSON):
+${JSON.stringify(recs.map(recordText),null,1)}`;
+    const response=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const data=await response.json();
+    const text=(data.content||[]).map(i=>i.type==="text"?i.text:"").filter(Boolean).join("\n");
+    out.textContent=text||"No text returned — try again.";
+  }catch(err){
+    out.textContent="Couldn't reach the writing service: "+err.message+"\n\nIf you're viewing this file outside Claude, the AI writer needs to run inside a Claude artifact (or be wired to your own API key).";
+  }
+  btn.disabled=false;btn.textContent="Write my report";
+}
+document.getElementById("aiGo").addEventListener("click",runAI);
+document.getElementById("aiRedo").addEventListener("click",runAI);
+document.getElementById("aiCopy").addEventListener("click",()=>{
+  const t=document.getElementById("aiOut").textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast("Copied"));}
+  else{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("Copied");}
+});
+
+/* ================= init ================= */
+buildChips("meet-reviewed",REVIEW_OPTS);
+initRecordForm();
+(async()=>{
+  await loadDB();
+  document.getElementById("hdrName").textContent=db.profile.name;
+  document.getElementById("hdrMentor").textContent=db.profile.mentor;
+  buildPlanTable();
+  renderTers();renderRecords();renderIpd();renderMeetings();renderAiPick();
+  refreshDash();
+})();
+</script>
+</body>
+</html>
